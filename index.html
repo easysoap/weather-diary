@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5학년 날씨 그림일기장</title>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        @import url('https://hangeul.naver.com/css/nanum-square-round.css');
+
+        :root {
+            --paper-bg: #fffefb;
+            --line-color: #e5deb3;
+            --primary-color: #ff6b6b;
+            --secondary-color: #4ecdc4;
+            --text-dark: #2d3436;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #f7f1e3;
+            color: var(--text-dark);
+            font-family: 'NanumSquareRound', 'Pretendard', sans-serif;
+            padding: 20px 10px 60px 10px;
+            line-height: 1.6;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            font-size: 2.1rem;
+            color: #d63031;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            color: #636e72;
+            font-weight: 700;
+        }
+
+        /* 탭 버튼 */
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .nav-btn {
+            font-family: 'NanumSquareRound', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 800;
+            padding: 10px 22px;
+            border: 3px solid #2d3436;
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 3px 3px 0px #2d3436;
+            transition: all 0.15s ease;
+        }
+
+        .nav-btn.active {
+            background: #ffeaa7;
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #2d3436;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 0 auto;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* 아코디언 메뉴 */
+        .accordion-item {
+            margin-bottom: 20px;
+        }
+
+        .accordion-header {
+            width: 100%;
+            padding: 14px 20px;
+            background: #74b9ff;
+            border: 3px solid #2d3436;
+            border-radius: 16px;
+            font-family: 'NanumSquareRound', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: white;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 4px 4px 0px #2d3436;
+            transition: all 0.2s;
+        }
+
+        .accordion-header:hover {
+            background: #0984e3;
+        }
+
+        .accordion-content {
+            display: none;
+            padding-top: 18px;
+        }
+
+        /* 🎨 그림일기 노트 레이아웃 */
+        .diary-paper {
+            background: var(--paper-bg);
+            border: 3px solid #2d3436;
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 25px;
+            box-shadow: 5px 5px 0px rgba(0,0,0,0.12);
+            position: relative;
+        }
+
+        /* 공책 상단 구멍 장식 */
+        .diary-paper::before {
+            content: "🔴 🟠 🟡 🟢 🔵 🟣";
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            letter-spacing: 14px;
+        }
+
+        /* 일기 상단 날짜 및 작성자 */
+        .diary-meta {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            border: 2px solid #2d3436;
+            border-radius: 10px;
+            background: white;
+            margin-bottom: 16px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            overflow: hidden;
+        }
+
+        .diary-meta div {
+            padding: 9px 14px;
+            display: flex;
+            align-items: center;
+        }
+
+        .diary-meta .date {
+            border-right: 2px solid #2d3436;
+            background: #fff5f5;
+        }
+
+        .diary-meta .writer-info {
+            background: #f0fdf4;
+            justify-content: center;
+            color: #166534;
+        }
+
+        /* 이모티콘 일러스트 영역 */
+        .diary-image-box {
+            width: 100%;
+            height: 180px;
+            border: 2px dashed #a0aec0;
+            border-radius: 12px;
+            background-color: #fafafa;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .diary-image-box .draw-emoji {
+            font-size: 4rem;
+            margin-bottom: 8px;
+            filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.1));
+        }
+
+        .diary-image-box .draw-caption {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #4a5568;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 4px 14px;
+            border-radius: 12px;
+            border: 1px solid #cbd5e0;
+        }
+
+        /* 일기 제목 */
+        .diary-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #d63031;
+            margin-bottom: 12px;
+            border-bottom: 3px solid #ff7675;
+            display: inline-block;
+            padding-bottom: 2px;
+        }
+
+        /* 일기 본문 (줄노트 효과) */
+        .diary-body {
+            background: repeating-linear-gradient(
+                transparent,
+                transparent 34px,
+                var(--line-color) 34px,
+                var(--line-color) 36px
+            );
+            line-height: 36px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding: 4px 0;
+            word-break: keep-all;
+            color: #2d3748;
+        }
+
+        /* 산업 직업 카드 */
+        .industry-card {
+            background: white;
+            border: 2px solid #2d3436;
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 14px;
+            box-shadow: 3px 3px 0px #fdcb6e;
+        }
+
+        .industry-card h4 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #e17055;
+            margin-bottom: 6px;
+        }
+
+        .industry-card p {
+            font-size: 1.05rem;
+            font-weight: 700;
+            line-height: 1.6;
+        }
+
+        /* 날씨 링크 박스 */
+        .weather-box {
+            background: #ffeaa7;
+            border: 3px solid #2d3436;
+            border-radius: 16px;
+            padding: 22px;
+            text-align: center;
+            margin-top: 30px;
+            box-shadow: 4px 4px 0px #2d3436;
+        }
+
+        .weather-box h3 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #d63031;
+            margin-bottom: 8px;
+        }
+
+        .weather-box p {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .weather-btn {
+            display: inline-block;
+            font-family: 'NanumSquareRound', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 800;
+            padding: 10px 24px;
+            background: #ff7675;
+            color: white;
+            text-decoration: none;
+            border: 2px solid #2d3436;
+            border-radius: 20px;
+            box-shadow: 2px 2px 0px #2d3436;
+        }
+
+        .weather-btn:hover {
+            background: #d63031;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>✏️ 5학년 날씨 그림일기장</h1>
+        <p>날씨에 따라 달라지는 우리들의 하루 이야기!</p>
+    </header>
+
+    <nav>
+        <button class="nav-btn active" onclick="showTab('tab1', this)">📓 날씨 그림일기 모음</button>
+        <button class="nav-btn" onclick="showTab('tab2', this)">💼 날씨와 우리 산업</button>
+    </nav>
+
+    <div class="container">
+        
+        <!-- [주제 1] 그림일기 모음 -->
+        <div id="tab1" class="section active">
+            
+            <!-- 1. 기온 -->
+            <div class="accordion-item">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>🌡️️ 1. 기온 (더운 날 vs 추운 날)</span>
+                    <span>▼</span>
+                </button>
+                <div class="accordion-content">
+                    
+                    <!-- 더운 날 -->
+                    <div class="diary-paper">
+                        <div class="diary-meta">
+                            <div class="date">📅 7월 어느 날 (날씨: ☀️ 찌는 듯이 더움)</div>
+                            <div class="writer-info">글쓴이: 한솔</div>
+                        </div>
+                        <div class="diary-image-box" style="background-color: #fff5f5;">
+                            <div class="draw-emoji">🥵 🏃‍♂️ 🍉</div>
+                            <div class="draw-caption">학교 언덕길을 오르며 땀을 뻘뻘 흘리는 한솔이와 친구들</div>
+                        </div>
+                        <div class="diary-title">제목: 우리 학교 운동장은 폭염 주의보!</div>
+                        <div class="diary-body">
+                            오늘 기온이 33도까지 올라가서 아침에 학교 올라오는 언덕길부터 땀이 뻘뻘 났다. 너무 더워서 통풍이 잘 되는 반팔에 챙 넓은 모자를 쓰고 등교했다. 쉬는 시간에 마루랑 초롱이랑 운동장에서 축구를 하려고 나갔는데, 햇빛이 너무 쨍쨍해서 5분 만에 그늘로 피했다. 점심시간에는 시원한 수박이 나와서 싹싹 비웠다. 선생님께서 날씨가 뜨거울 때는 음식이 금방 상하니 꼭 익혀 먹어야 한다고 말씀하셨다. 집에 오자마자 선풍기를 틀고 얼음물을 마시니 살 것 같았다. 이렇게 더운 날엔 야외에서 무리하면 더위를 먹을 수 있으니 물을 자주 마셔야겠다.
+                        </div>
+                    </div>
+
+                    <!-- 추운 날 -->
+                    <div class="diary-paper">
+                        <div class="diary-meta">
+                            <div class="date">📅 1월 어느 날 (날씨: ❄️ 꽁꽁 얼어붙음)</div>
+                            <div class="writer-info">글쓴이: 나래</div>
+                        </div>
+                        <div class="diary-image-box" style="background-color: #f0f9ff;">
+                            <div class="draw-emoji">🥶 🧣 🍢</div>
+                            <div class="draw-caption">목도리와 장갑을 차고 입김을 훌훌 불며 걸어가는 나래</div>
+                        </div>
+                        <div class="diary-title">제목: 꽁꽁 얼어붙은 학교 언덕길</div>
+                        <div class="diary-body">
+                            아침에 창문을 열었다가 찬 바람에 깜짝 놀랐다. 영하로 뚝 떨어진 한파 날씨였다. 패딩 점퍼를 꺼내 입고 목도리와 장갑까지 낀 뒤, 내복까지 탄탄하게 겹쳐 입었다. 보람이랑 같이 학교에 올라가는데 걸을 때마다 입김이 하얗게 나왔다. 하교 길에 으뜸이가 주머니에 손을 넣고 가다가 얼음판에 미끄러질 뻔해서 다들 가슴을 쓸어내렸다. 집에 오니 엄마가 따뜻한 어묵 국물을 끓여주셔서 몸을 녹였다. 아빠께서는 베란다 수도관이 동파되지 않게 헌 옷으로 감싸두셨다. 날씨가 추울 땐 빙판길이 위험하니 꼭 장갑을 끼고 손을 빼고 걸어야겠다.
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 2. 습도 -->
+            <div class="accordion-item">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>💧 2. 습도 (눅눅한 날 vs 건조한 날)</span>
+                    <span>▼</span>
+                </button>
+                <div class="accordion-content">
+                    
+                    <!-- 습도 높음 -->
+                    <div class="diary-paper">
+                        <div class="diary-meta">
+                            <div class="date">📅 7월 어느 날 (날씨: 🌧️️ 푹푹 삶듯 눅눅함)</div>
+                            <div class="writer-info">글쓴이: 보라</div>
+                        </div>
+                        <div class="diary-image-box" style="background-color: #f0fdf4;">
+                            <div class="draw-emoji">💦 👕 🌀</div>
+                            <div class="draw-caption">습기 때문에 땀과 옷이 들러붙고 제습기를 틀어둔 교실</div>
+                        </div>
+                        <div class="diary-title">제목: 축축하고 눅눅한 7월의 교실</div>
+                        <div class="diary-body">
+                            아침부터 비가 오락가락하더니 공기가 푹푹 삶은 것처럼 눅눅했다. 교실에 들어서자마자 옷이 몸에 착 들러붙는 느낌이라 불쾌지수가 올라갔다. 며칠 전 체육 시간에 입었던 체육복을 베란다에 걸어두었는데, 습도가 높아서 아직도 안 말라 꿉꿉한 냄새가 났다. 누리는 습기가 차서 실내화가 안 마른다고 투덜거렸다. 이런 날은 곰팡이와 세균이 신나게 자라기 때문에 음식이 쉽게 상한다고 한다. 선생님께서 에어컨 제습 모드를 틀어주셔서 겨우 교실 공기가 보송보송해졌다.
+                        </div>
+                    </div>
+
+                    <!-- 습도 낮음 -->
+                    <div class="diary-paper">
+                        <div class="diary-meta">
+                            <div class="date">📅 10월 어느 날 (날씨: 🍂 바람 솔솔 건조함)</div>
+                            <div class="writer-info">글쓴이: 새봄</div>
+                        </div>
+                        <div class="diary-image-box" style="background-color: #fffbe0;">
+                            <div class="draw-emoji">⚡ ⚡ 🥛</div>
+                            <div class="draw-caption">미리와 공책을 주고받다 찌릿 정전기가 나타난 장면</div>
+                        </div>
+                        <div class="diary-title">제목: 찌릿찌릿 정전기 소동</div>
+                        <div class="diary-body">
+                            가을바람이 불면서 공기가 아주 건조해졌다. 쉬는 시간에 미리에게 공책을 받아들다가 '찌릿!' 하고 정전기가 일어나 둘 다 깜짝 놀라 비명을 질렀다. 목도 칼칼하고 눈이 뻑뻑해서 물을 계속 마셨다. 옆자리에 앉은 마루도 목이 아프다며 과일을 챙겨 먹었다. 집에 오자마자 방에 가습기를 틀고 젖은 수건을 걸어두었다. 건조한 날씨에는 작은 불씨도 큰 산불로 이어지기 쉽다고 하니, 산에 갈 때는 불씨를 절대 들고 가면 안 되겠다고 다짐했다.
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 3. 바람 -->
+            <div class="accordion-item">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>💨 3. 바람 (강한 날 vs 약한 날)</span>
+                    <span>▼</span>
+                </button>
+                <div class="accordion-content">
+                    
+                    <!-- 바람 강함 -->
+                    <div class="diary-paper">
+                        <div class="diary-meta">
+                            <div class="date">📅 9월 어느 날 (날씨: 🌪️ 태풍 바람 쌩쌩)</div>
+                            <div class="writer-info">글쓴이: 다솜</div>
+                        </div>
+                        <div class="diary-image-box" style="background-color: #f1f5f9;">
+                            <div class="draw-emoji">☂️ 🌪️ 🏫</div>
+                            <div class="draw-caption">우산이 뒤집어지고 간판이 흔들려 깜짝 놀란 다솜이</div>
+                        </div>
+                        <div class="diary-title">제목: 우산이 훌렁 뒤집힌 날!</div>
+                        <div class="diary-body">
+                            태풍 영향으로 아침부터 바람이 쌩쌩 강하게 부는 날이었다. 등교길에 아라의 우산이 바람을 받아 뒤집어지는 바람에 한참을 웃었지만, 정작 내 우산도 바람에 휘청거려서 겨우 잡고 걸었다. 학교 앞 서점 간판이 덜컹거려서 무서웠다. 펄럭이는 옷을 입고 온 한별이는 바람 때문에 걷기 힘들어했다. 집에 돌아와 아빠와 창틀이 흔들리지 않게 테이프로 탄탄하게 고정했다. 바람이 강한 날에는 간판이나 나뭇가지가 떨어질 수 있으니 건물 가까이 붙어 걷거나 야외 활동을 피해야겠다.
+                        </div>
+                    </div>
+
+                    <!-- 바람 약함 -->
+                    <div class="diary-paper">
+                        <div class="diary-meta">
+                            <div class="date">📅 11월 어느 날 (날씨: 🌫️ 바람 없고 답답함)</div>
+                            <div class="writer-info">글쓴이: 한별</div>
+                        </div>
+                        <div class="diary-image-box" style="background-color: #f3f4f6;">
+                            <div class="draw-emoji">😷 🏭 🌫️</div>
+                            <div class="draw-caption">미세먼지로 컴컴해진 강변과 마스크를 쓴 한별이</div>
+                        </div>
+                        <div class="diary-title">제목: 답답한 잿빛 하늘</div>
+                        <div class="diary-body">
+                            바람이 하나도 불지 않아서 나뭇잎조차 정지 버튼을 누른 것처럼 멈춰있는 날이었다. 바람이 안 불면 좋을 줄 알았는데, 공기가 너무 답답했다. 공기 순환이 안 돼서 미세먼지가 하늘에 그대로 갇혀버렸기 때문이다. 강 쪽을 바라봐도 온통 잿빛으로 컴컴했다. 결국 오늘 야외 체육 수업은 강당 수업으로 바뀌었다. 슬찬이가 답답하다고 마스크를 벗으려 했지만, 미세먼지 심한 날엔 마스크가 필수다. 바람이 적당히 불어주어야 공기가 깨끗해진다는 걸 배웠다.
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 4. 구름의 양 -->
+            <div class="accordion-item">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>☁️ 4. 구름의 양 (구름 많음 vs 적음)</span>
+                    <span>▼</span>
+                </button>
+                <div class="accordion-content">
+                    
+                    <!-- 구름 많음 -->
+                    <div class="diary-paper">
+                        <div class="diary-meta">
+                            <div class="date">📅 6월 어느 날 (날씨: ☁️ 먹구름 가득)</div>
+                            <div class="writer-info">글쓴이: 은별</div>
+                        </div>
+                        <div class="diary-image-box" style="background-color: #edf2f7;">
+                            <div class="draw-emoji">☁️ 💡 🥱</div>
+                            <div class="draw-caption">낮인데도 불을 켜두고 졸린 눈을 비비는 은별이와 두리</div>
+                        </div>
+                        <div class="diary-title">제목: 낮인데도 전등을 켠 교실</div>
+                        <div class="diary-body">
+                            아침에 눈을 떴는데 창밖이 컴컴해서 시계를 다시 확인했다. 먹구름이 하늘을 가득 메우고 있었다. 교실에 도착해서도 창가 쪽 햇빛이 전혀 들지 않아 낮인데도 전등을 밝게 켜고 수업을 들었다. 햇빛을 못 받아서 그런지 두리랑 나랑 둘 다 온몸이 나른하고 괜히 졸렸다. 태양 빛이 적어서 학교 옥상과 베란다에 말려둔 빨래들도 눅눅하게 그대로 있었다.
+                        </div>
+                    </div>
+
+                    <!-- 구름 적음 -->
+                    <div class="diary-paper">
+                        <div class="diary-meta">
+                            <div class="date">📅 5월 어느 날 (날씨: ☀️ 파란 하늘 쨍쨍)</div>
+                            <div class="writer-info">글쓴이: 나리</div>
+                        </div>
+                        <div class="diary-image-box" style="background-color: #feefc3;">
+                            <div class="draw-emoji">☀️ 🧢 ⚽</div>
+                            <div class="draw-caption">선크림을 바르고 쨍쨍한 햇빛 아래서 뛰어놀기</div>
+                        </div>
+                        <div class="diary-title">제목: 파란 하늘과 쨍쨍한 햇빛</div>
+                        <div class="diary-body">
+                            구름 한 점 없이 하늘이 파랗게 트인 화창한 날이었다. 햇빛이 너무 강해서 등교하기 전에 얼굴과 팔에 자외선 차단제(선크림)를 꼼꼼히 바르고 모자도 썼다. 점심 먹고 운동장에 나가니 햇살이 따스해서 기분이 정말 좋았다. 힘찬이는 선글라스를 끼고 싶다고 했다. 엄마께서는 이렇게 볕이 좋은 날에 이불을 소독해야 한다며 베란다에 이불을 널어두셨다. 햇살 아래서 친구들과 뛰어놀기엔 더없이 완벽한 날이었다.
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 5. 강수량 -->
+            <div class="accordion-item">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>🌧️ 5. 강수량 (비 내리는 날 vs 눈 내리는 날)</span>
+                    <span>▼</span>
+                </button>
+                <div class="accordion-content">
+                    
+                    <!-- 비 내리는 날 -->
+                    <div class="diary-paper">
+                        <div class="diary-meta">
+                            <div class="date">📅 4월 어느 날 (날씨: 🌧️ 비가 주륵주륵)</div>
+                            <div class="writer-info">글쓴이: 여울</div>
+                        </div>
+                        <div class="diary-image-box" style="background-color: #e0f2fe;">
+                            <div class="draw-emoji">☔ 👢 🥞</div>
+                            <div class="draw-caption">장화를 신고 웅덩이를 건너는 여울이와 샛별이</div>
+                        </div>
+                        <div class="diary-title">제목: 장화 신고 첨벙첨벙</div>
+                        <div class="diary-body">
+                            아침부터 하늘에서 비가 후두둑 내렸다. 알록달록 우산을 쓰고 장화를 신은 채 웅덩이를 첨벙거리며 학교로 향했다. 비가 오면 길도 미끄럽고 운전자 아저씨들의 시야도 가려지기 때문에, 횡단보도에서 초록불이 켜져도 차가 완전히 멈췄는지 확인하고 길을 건넜다. 학교에서 돌아오니 집 안 가득 고소한 냄새가 났다. 엄마가 비 오는 날과 딱 어울리는 따끈한 김치부침개를 부쳐주셔서 샛별이랑 맛있게 나누어 먹었다.
+                        </div>
+                    </div>
+
+                    <!-- 눈 내리는 날 -->
+                    <div class="diary-paper">
+                        <div class="diary-meta">
+                            <div class="date">📅 2월 어느 날 (날씨: ☃️ 부산에 눈이 펑펑!)</div>
+                            <div class="writer-info">글쓴이: 두리</div>
+                        </div>
+                        <div class="diary-image-box" style="background-color: #f8fafc;">
+                            <div class="draw-emoji">☃️ 🧤 👟</div>
+                            <div class="draw-caption">눈사람을 만들고 미끄럼 방지 운동화를 챙겨 신은 두리</div>
+                        </div>
+                        <div class="diary-title">제목: 부산에 눈이 내리다니!</div>
+                        <div class="diary-body">
+                            부산에서는 보기 힘든 하얀 눈이 밤새 내려 온 동네가 하얗게 변했다! 밑창이 오돌토돌한 미끄럼 방지 운동화를 신고 두꺼운 양말까지 챙겨 신고 나갔다. 길바닥이 많이 미끄러워서 주머니에 손을 넣지 않고 장갑을 낀 채 조심조심 걸었다. 동네 골목길 곳곳에서 어른들이 나와 집 앞 눈을 쓸고 계셨다. 눈을 뭉쳐 작은 눈사람을 만드느라 손은 시려웠지만 잊지 못할 재미있는 하루였다.
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- [주제 2] 산업과 날씨 -->
+        <div id="tab2" class="section">
+            <div class="accordion-item">
+                <button class="accordion-header" style="background-color: #fdcb6e; color: #2d3436;">
+                    <span>💡 날씨에 따라 달라지는 다양한 일터!</span>
+                </button>
+                <div class="accordion-content" style="display: block;">
+                    <div class="industry-card">
+                        <h4>🌾 농업 & 축산업</h4>
+                        <p>비가 안 오면 스프링클러로 물을 주고, 태풍 전에는 비닐하우스를 단단히 고정해요.</p>
+                    </div>
+                    <div class="industry-card">
+                        <h4>🚗 운송 & 택배 배달</h4>
+                        <p>비나 눈이 오는 날엔 시야가 좁아지고 도로가 미끄러워 서행 운전이 필수예요.</p>
+                    </div>
+                    <div class="industry-card">
+                        <h4>🏗️ 건설 현장</h4>
+                        <p>바람이 강하게 부는 날엔 안전을 위해 높은 곳의 크레인 작업을 잠시 중단해요.</p>
+                    </div>
+                    <div class="industry-card">
+                        <h4>🛍️ 마트 & 상점</h4>
+                        <p>더운 날엔 얼음과 음료수, 비 오는 날엔 우산, 추운 날엔 핫팩이 많이 팔려요.</p>
+                    </div>
+                    <div class="industry-card">
+                        <h4>⚡ 친환경 발전소</h4>
+                        <p>바람이 센 날엔 풍력 발전기, 햇빛이 밝은 날엔 태양광 발전기가 열심히 전기를 생산해요.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 기상청 연결 박스 -->
+        <div class="weather-box">
+            <h3>📍 우리 동네 실시간 날씨 조사하기</h3>
+            <p>오늘 우리 동네의 날씨는 어떤가요? 아래 버튼을 눌러 확인해 봅시다!</p>
+            <a href="https://www.weather.go.kr/w/index.do" target="_blank" class="weather-btn">🌤️ 기상청 날씨누리 바로가기</a>
+        </div>
+
+    </div>
+
+    <script>
+        function showTab(tabId, btn) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function toggleAccordion(button) {
+            const content = button.nextElementSibling;
+
+            if (content.style.display === "block") {
+                content.style.display = "none";
+            } else {
+                content.style.display = "block";
+            }
+        }
+    </script>
+</body>
+</html>
